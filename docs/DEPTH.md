@@ -16,6 +16,7 @@
 | M5 | 审图引用双时点统计 | 读取双时点合规的审图高频引用权重并在冷条文时兜底。 | `src/archrelax/citation_metrics/contracts.py`, `src/archrelax/citation_metrics/reference_feed.py`, `src/archrelax/citation_metrics/service.py` | `tests/test_citation_metrics.py` |
 | M6 | 放宽层级与现行排序 | 优先精确命中再按受控放宽层级与引用权重编排条文。 | `src/archrelax/relaxation_ranker/contracts.py`, `src/archrelax/relaxation_ranker/tier_ranker.py`, `src/archrelax/relaxation_ranker/service.py` | `tests/test_relaxation_ranker.py` |
 | M7 | 放宽轨迹回执与锁版 | 完整记录放宽步骤与规范世代，废止清单更新后拒用旧回执。 | `src/archrelax/search_trace/contracts.py`, `src/archrelax/search_trace/relax_audit.py`, `src/archrelax/search_trace/service.py` | `tests/test_search_trace.py` |
+| M8 | 纠偏词复核原引用 | 从放宽回执提交仅本次试查的待审词，比对新旧榜单，给出可沿用条文与依据、挤出依据与废止撤下原因，并对复核入口做账号到期闸。 | `src/archrelax/citation_review/contracts.py`, `src/archrelax/citation_review/review_diff.py`, `src/archrelax/citation_review/service.py` | `tests/test_citation_review.py` |
 
 ## 深度陷阱登记表
 
@@ -32,3 +33,7 @@
 | TRAP-50 | 监测实验分组流量配比偏斜（SRM）及异常失败率，超阈值立即触发护栏告警与熔断 | `src/archrelax/citation_metrics/reference_feed.py` | `tests/test_citation_metrics.py::TestCodeArticleTelemetry::test_srm_guardrail_breach_detection` |
 | TRAP-53 | 上游词典、目录、禁售或遥测任一变更均推进对应世代位并向回执与审计模块实时传播 | `src/archrelax/search_trace/service.py` | `tests/test_search_trace.py::TestCodeArticleAudit::test_edition_vector_propagation` |
 | TRAP-54 | 脏查询、空白字符或过期凭据进入请求链时优雅退化并返回清晰可观测状态，不崩溃 | `src/archrelax/clause_rewriter/service.py` | `tests/test_clause_rewriter.py::TestCodeArticleLexicon::test_dirty_query_graceful_degradation` |
+| TRAP-56 | 待审纠偏词只以内存临时规则/追加词参与一次性试查，绝不写入 `arc_lexicon_rules`、不推进 lexicon 世代、不签发新回执；在线检索照用现役词库且回执编号不变 | `src/archrelax/citation_review/review_diff.py` | `tests/test_citation_review.py::TestCodeArticleCitationReviewPipeline::test_pending_words_do_not_change_online_search` |
+| TRAP-57 | 新词找回漏检条文的同时可能把仍现行适用的原引用挤出榜单截断位；复核必须把该原引用判为 `carry_forward_displaced` 并附 `crowded_by`/分数/召回位次依据，而非误判失效 | `src/archrelax/citation_review/review_diff.py` | `tests/test_citation_review.py::TestCodeArticleCitationReviewPipeline::test_new_words_recover_missed_and_displace_original_with_basis` |
+| TRAP-58 | 复核入口读取复核结果与提交纠偏都强制账号授权窗口左闭右开校验；到期 `ARC_ACCOUNT_EXPIRED`、撤销 `ARC_ACCOUNT_REVOKED` 一律 403，且被拒提交不落复核记录 | `src/archrelax/citation_review/service.py` | `tests/test_citation_review.py::TestCodeArticleCitationReviewHttp::test_http_expired_account_read_and_submit_403` |
+| TRAP-59 | 复核以现行废止/禁售规则重新判定原引用：废止规则更新命中后该条判 `ARC_CITATION_WITHDRAWN` 撤下，`reason_code` 与规则窗口写入 `basis.gate`；旧回执世代漂移不阻断复核 | `src/archrelax/citation_review/review_diff.py` | `tests/test_citation_review.py::TestCodeArticleAbolitionWithdrawal::test_abolition_rule_update_withdraws_original_citation_with_reason` |

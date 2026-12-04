@@ -20,7 +20,7 @@ def resolve_arc_db_path(explicit_path: Optional[str] = None) -> Path:
 
 
 def _build_arc_schema_statements() -> Tuple[str, ...]:
-    """构造建筑规范条文零结果放宽检索所需的 9 张业务与版本台账表 DDL。"""
+    """构造建筑规范条文零结果放宽检索所需的 10 张业务与版本台账表 DDL。"""
     return (
         """
         CREATE TABLE IF NOT EXISTS arc_edition_ledger (
@@ -115,8 +115,22 @@ def _build_arc_schema_statements() -> Tuple[str, ...]:
             arc_updated_at TEXT NOT NULL
         )
         """,
+        """
+        CREATE TABLE IF NOT EXISTS arc_citation_reviews (
+            arc_review_id TEXT PRIMARY KEY,
+            arc_receipt_id TEXT NOT NULL,
+            arc_user_id TEXT NOT NULL DEFAULT '',
+            arc_submitted_at TEXT NOT NULL,
+            arc_evaluated_at TEXT NOT NULL,
+            arc_corrections_json TEXT NOT NULL,
+            arc_report_json TEXT NOT NULL,
+            arc_active_lex_gen INTEGER NOT NULL,
+            arc_created_seq INTEGER NOT NULL
+        )
+        """,
         "CREATE INDEX IF NOT EXISTS idx_arc_tel_item ON arc_telemetry_feed (article_id, arc_sampled_at)",
         "CREATE INDEX IF NOT EXISTS idx_arc_rest_item ON arc_restriction_rules (article_id, arc_is_blocked)",
+        "CREATE INDEX IF NOT EXISTS idx_arc_review_receipt ON arc_citation_reviews (arc_receipt_id, arc_created_seq)",
     )
 
 
@@ -161,6 +175,7 @@ class BuildingCodeLedger:
             "restrictions": "arc_restriction_rules",
             "telemetry_points": "arc_telemetry_feed",
             "receipts": "arc_issued_receipts",
+            "citation_reviews": "arc_citation_reviews",
         }
         counts: Dict[str, int] = {}
         for label, tbl_name in table_map.items():

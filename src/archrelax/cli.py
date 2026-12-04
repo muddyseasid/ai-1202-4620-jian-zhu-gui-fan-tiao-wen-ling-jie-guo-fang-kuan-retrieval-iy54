@@ -14,6 +14,8 @@ from archrelax.db_store import BuildingCodeLedger, resolve_arc_db_path
 from archrelax.http_app import create_arc_http_server
 from archrelax.pipeline import (
     CodeArticlePipelineConflictError,
+    CodeArticlePipelineReviewAccessError,
+    CodeArticlePipelineReviewNotFoundError,
     CodeArticlePipelineStaleReceiptError,
     CodeRelaxPipeline,
 )
@@ -92,6 +94,25 @@ def build_arc_parser() -> argparse.ArgumentParser:
     p_fb.add_argument("--receipt-id", required=True, help="回执编号")
     p_fb.add_argument("--note", default="cli_confirmed", help="反馈备注")
     p_fb.add_argument("--at", default="2026-12-02T11:15:00Z", help="反馈时间戳")
+
+    p_review = sub.add_parser(
+        "review-corrections",
+        aliases=["review-receipt", "recheck", "review", "citation-review"],
+        help="从放宽回执提交待审纠偏词并复核原引用能否沿用",
+    )
+    p_review.add_argument("--receipt-id", required=True, help="放宽回执编号（TRC-...）")
+    p_review.add_argument("--term", action="append", default=[], help="待审纠偏词（可多次传入）")
+    p_review.add_argument("--input", default=None, help="完整纠偏请求 JSON 文件路径（含 corrections/terms 等）")
+    p_review.add_argument("--user-id", default=None, help="审图员账号标识（受授权窗口校验）")
+    p_review.add_argument("--at", default="2026-12-02T10:00:00Z", help="复核评估时间戳（ISO-8601 UTC）")
+    p_review.add_argument("--zone", default="", help="试查目标业务分区（code_discipline），默认全分区")
+    p_review.add_argument("--limit", type=int, default=5, help="试查榜单截断条数（默认 5）")
+
+    p_rresult = sub.add_parser("review-result", aliases=["review-read"], help="读取回执最新纠偏复核结果")
+    p_rresult.add_argument("--receipt-id", default=None, help="放宽回执编号（与 --review-id 二选一）")
+    p_rresult.add_argument("--review-id", default=None, help="复核结果编号（REV-...）")
+    p_rresult.add_argument("--user-id", default=None, help="审图员账号标识（受授权窗口校验）")
+    p_rresult.add_argument("--at", default="2026-12-02T10:00:00Z", help="读取时间戳（ISO-8601 UTC）")
 
     return parser
 
@@ -216,6 +237,46 @@ def run_arc_cli(argv: Optional[Sequence[str]] = None) -> int:
             _print_arc_json(pipe.submit_arc_feedback(ns.receipt_id, ns.note, ns.at))
             return 0
 
+        if ns.command in ("review-corrections", "review-receipt", "recheck"):
+            if ns.input:
+                payload = json.loads(Path(ns.input).read_text(encoding="utf-8"))
+                if not isinstance(payload, dict):
+                    raise ValueError("ARC_REVIEW_INPUT_MUST_BE_OBJECT")
+            else:
+                payload = {"terms": list(ns.term or [])}
+            payload.setdefault("at", ns.at)
+            if ns.user_id:
+                payload.setdefault("user_id", ns.user_id)
+            payload.setdefault("zone", ns.zone)
+            payload.setdefault("limit", ns.limit)
+            _print_arc_json(pipe.submit_arc_citation_review(ns.receipt_id, payload, at=ns.at))
+            return 0
+
+        if ns.command in ("review-result", "review-read"):
+            if ns.review_id:
+                report = pipe.get_arc_citation_review(
+                    receipt_id=ns.receipt_id or "",
+                    user_id=ns.user_id,
+                    at=ns.at,
+                    review_id=ns.review_id,
+                )
+            else:
+                if not ns.receipt_id:
+                    raise ValueError("ARC_RECEIPT_ID_OR_REVIEW_ID_REQUIRED")
+                report = pipe.get_arc_citation_review(
+                    receipt_id=ns.receipt_id,
+                    user_id=ns.user_id,
+                    at=ns.at,
+                )
+            _print_arc_json(report)
+            return 0
+
+        return 2
+    except CodeArticlePipelineReviewAccessError as exc:
+        _print_arc_json(exc.serialize_arc_access())
+        return 2
+    except CodeArticlePipelineReviewNotFoundError as exc:
+        _print_arc_json({"error": exc.arc_reason_code, "target": exc.arc_target, "kind": exc.arc_kind})
         return 2
     except (CodeArticlePipelineConflictError, CodeArticlePipelineStaleReceiptError, ValueError) as exc:
         _print_arc_json({"error": str(exc)})

@@ -19,6 +19,7 @@
 - **M5 `citation_metrics`（审图引用双时点统计）**：读取双时点合规的审图高频引用权重并在冷条文时兜底。
 - **M6 `relaxation_ranker`（放宽层级与现行排序）**：优先精确命中再按受控放宽层级与引用权重编排条文。
 - **M7 `search_trace`（放宽轨迹回执与锁版）**：完整记录放宽步骤与规范世代，废止清单更新后拒用旧回执。
+- **M8 `citation_review`（纠偏词复核原引用）**：审图员从放宽回执提交**仅本次试查**的待审纠偏词，比对新旧榜单，输出可沿用条文与依据、被新词挤出榜单但仍适用的原引用、以及废止规则更新后须撤下的失效条目；复核入口对到期/撤销账号拒绝读取结果与提交纠偏。
 
 ## 快速开始
 
@@ -34,6 +35,32 @@ PYTHONPATH=src python3 -m archrelax demo-dirty
 # 3. 启动 HTTP 服务（默认端口 18259）
 PYTHONPATH=src python3 -m archrelax serve --host 0.0.0.0 --port 18259
 ```
+
+### 纠偏词复核原引用（M8）
+
+先为审图员登记有效授权（窗口左闭右开），再用常规查询取得放宽回执，然后提交待审纠偏词做一次性试查：
+
+```bash
+# 授权（HTTP）：有效账号窗口覆盖复核时刻
+curl -s -X POST http://127.0.0.1:18259/api/v1/grants \
+  -H 'Content-Type: application/json' \
+  -d '{"user_id":"reviewer-01","role":"审图员","win_start":"2026-01-01T00:00:00Z","win_end":"2027-01-01T00:00:00Z","at":"2026-12-02T10:00:00Z"}'
+
+# 常规检索取得回执 TRC-...
+curl -s -X POST http://127.0.0.1:18259/api/v1/articles \
+  -H 'Content-Type: application/json' \
+  -d '{"query":"避难间加压风道 防烟","at":"2026-12-02T10:00:00Z","zone":"建筑防火","limit":3}'
+
+# 提交待审纠偏词（只参与本次试查，不写入现役词库）
+curl -s -X POST http://127.0.0.1:18259/api/v1/receipts/TRC-XXXX/corrections \
+  -H 'Content-Type: application/json' \
+  -d '{"user_id":"reviewer-01","at":"2026-12-02T10:00:00Z","limit":3,"terms":["余压"]}'
+
+# 回读最新复核结果（账号到期返回 403）
+curl -s 'http://127.0.0.1:18259/api/v1/receipts/TRC-XXXX/review?user_id=reviewer-01&at=2026-12-02T10:00:00Z'
+```
+
+CLI 等价入口：`python3 -m archrelax review-corrections --receipt-id TRC-XXXX --user-id reviewer-01 --term 余压` 与 `review-result --receipt-id TRC-XXXX --user-id reviewer-01`。报告中 `carry_forward`/`usable_articles` 给出可沿用条文及 `basis` 依据，`crowded_out` 标注被挤出榜单但仍适用的原引用及挤入者，`withdrawn` 给出废止撤下原因，`recovered` 为新词找回的漏检条文。
 
 ## 运行测试
 

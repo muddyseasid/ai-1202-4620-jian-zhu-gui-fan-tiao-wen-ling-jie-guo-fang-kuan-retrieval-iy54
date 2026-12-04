@@ -81,10 +81,21 @@ class CodeArticleLexiconService:
         article_query: str,
         arc_at: str,
         arc_history: Optional[Sequence[str]] = None,
+        arc_extra_rules: Optional[Sequence[CodeArticleTermRule]] = None,
+        arc_extra_terms: Optional[Sequence[str]] = None,
     ) -> CodeArticleParsedQuery:
         arc_rules = self.list_arc_rules()
+        if arc_extra_rules:
+            arc_rules = list(arc_rules) + [
+                arc_rule for arc_rule in arc_extra_rules
+                if arc_rule is not None and str(arc_rule.arc_alias_src or "").strip() and str(arc_rule.arc_canon_dst or "").strip()
+            ]
         arc_amap = arc_select_best_rules(arc_rules, arc_at)
         arc_ntxt, arc_rtxt, arc_sp, arc_exp = arc_rewrite_with_spans(article_query, arc_amap)
+        for arc_extra_term in arc_extra_terms or ():
+            arc_clean = str(arc_extra_term or "").strip()
+            if arc_clean and arc_clean not in arc_exp:
+                arc_exp.append(arc_clean)
         arc_carry = arc_merge_dialog_context(arc_exp, list(arc_history or ()))
         for arc_ct in arc_carry:
             if arc_ct not in arc_exp:

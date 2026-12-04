@@ -58,6 +58,7 @@ def load_arc_baseline_seed(
                 "arc_telemetry_feed",
                 "arc_issued_receipts",
                 "arc_runtime_state",
+                "arc_citation_reviews",
             ):
                 conn.execute(f"DELETE FROM {tbl}")
             for slot in ("lexicon", "catalog", "restriction", "telemetry"):

@@ -63,6 +63,12 @@
       "package": "search_trace",
       "title": "放宽轨迹回执与锁版",
       "entry": "receipt/feedback"
+    },
+    {
+      "id": "M8",
+      "package": "citation_review",
+      "title": "纠偏词复核原引用（待审词试查、沿用/挤出/撤下判定、账号到期闸）",
+      "entry": "receipts/<receipt_id>/corrections|review"
     }
   ]
 }
