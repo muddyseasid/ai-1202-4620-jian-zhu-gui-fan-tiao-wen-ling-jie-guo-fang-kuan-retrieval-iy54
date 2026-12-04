@@ -1,0 +1,177 @@
+{
+  "service": "archrelax",
+  "domain_label": "建筑消防与节能规范审图",
+  "seeded_at": "2026-12-01T00:00:00Z",
+  "lexicon": [
+    {
+      "rule_id": "X-01",
+      "source": "避难间加压风道",
+      "canonical": "高层建筑避难层防烟楼梯间正压送风",
+      "priority": 26,
+      "equiv_group": "code-smoke",
+      "eff_start": "2026-01-01T00:00:00Z",
+      "eff_end": "2027-01-01T00:00:00Z"
+    },
+    {
+      "rule_id": "X-02",
+      "source": "避难间加压风道",
+      "canonical": "普通地下室平时通风井",
+      "priority": 5,
+      "equiv_group": "code-vent",
+      "eff_start": "2026-01-01T00:00:00Z",
+      "eff_end": "2027-01-01T00:00:00Z"
+    },
+    {
+      "rule_id": "X-03",
+      "source": "外墙保温防火带",
+      "canonical": "建筑外保温系统水平防火隔离带",
+      "priority": 21,
+      "equiv_group": "code-fireband",
+      "eff_start": "2026-01-01T00:00:00Z",
+      "eff_end": "2027-01-01T00:00:00Z"
+    }
+  ],
+  "items": [
+    {
+      "item_id": "ARC-2001",
+      "title": "GB55037-4.3.2 高层建筑避难层防烟楼梯间正压送风强制条文",
+      "zone": "建筑防火",
+      "code": "GB55037-432",
+      "tags": [
+        "高层建筑避难层防烟楼梯间正压送风",
+        "避难层",
+        "防烟",
+        "现行"
+      ],
+      "base_metric": 0.95,
+      "base_score": 0.93,
+      "exposure_pos": 1,
+      "is_new": false,
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "ARC-2002",
+      "title": "GB51251-3.1.5 高层建筑避难层防烟楼梯间正压送风余压值",
+      "zone": "暖通排烟",
+      "code": "GB51251-315",
+      "tags": [
+        "高层建筑避难层防烟楼梯间正压送风",
+        "余压",
+        "防烟",
+        "现行"
+      ],
+      "base_metric": 0.91,
+      "base_score": 0.89,
+      "exposure_pos": 2,
+      "is_new": true,
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "ARC-2003",
+      "title": "GB55015-3.2.1 建筑外保温系统水平防火隔离带热工衔接",
+      "zone": "建筑节能",
+      "code": "GB55015-321",
+      "tags": [
+        "建筑外保温系统水平防火隔离带",
+        "外墙",
+        "节能",
+        "现行"
+      ],
+      "base_metric": 0.88,
+      "base_score": 0.86,
+      "exposure_pos": 3,
+      "is_new": false,
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "ARC-2004",
+      "title": "GB50045-1995 高层建筑避难层防烟楼梯间正压送风 已废止条文",
+      "zone": "建筑防火",
+      "code": "GB50045-OLD",
+      "tags": [
+        "高层建筑避难层防烟楼梯间正压送风",
+        "避难层",
+        "已废止"
+      ],
+      "base_metric": 0.99,
+      "base_score": 0.98,
+      "exposure_pos": 1,
+      "is_new": false,
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "ARC-2005",
+      "title": "GB55037-5.1.8 超高层避难层机械加压补风口间距",
+      "zone": "建筑防火",
+      "code": "GB55037-518",
+      "tags": [
+        "避难层",
+        "加压",
+        "补风口",
+        "现行"
+      ],
+      "base_metric": 0.89,
+      "base_score": 0.85,
+      "exposure_pos": 4,
+      "is_new": false,
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    }
+  ],
+  "restrictions": [
+    {
+      "item_id": "ARC-2004",
+      "reason": "CODE_SUPERSEDED_ABOLISHED",
+      "win_start": "2026-01-01T00:00:00Z",
+      "win_end": "2027-01-01T00:00:00Z",
+      "suspended": true
+    }
+  ],
+  "telemetry": [
+    {
+      "item_id": "ARC-2001",
+      "value": 0.96,
+      "unit": "weight",
+      "schema_ver": "v2",
+      "sampled_at": "2026-12-01T06:00:00Z",
+      "ingested_at": "2026-12-01T06:04:00Z"
+    },
+    {
+      "item_id": "ARC-2002",
+      "value": 92.0,
+      "unit": "pct",
+      "schema_ver": "v1",
+      "sampled_at": "2026-12-01T07:00:00Z",
+      "ingested_at": "2026-12-01T07:03:00Z"
+    },
+    {
+      "item_id": "ARC-2001",
+      "value": 0.1,
+      "unit": "weight",
+      "schema_ver": "v2",
+      "sampled_at": "2026-12-02T20:00:00Z",
+      "ingested_at": "2026-12-02T20:02:00Z"
+    }
+  ],
+  "queries": {
+    "normal": {
+      "text": "避难间加压风道 防烟",
+      "at": "2026-12-02T10:00:00Z",
+      "zone": "建筑防火"
+    },
+    "dirty": {
+      "text": "避难间加压风道́ 不存在子专业",
+      "at": "2026-12-02T10:00:00Z",
+      "zone": "特种罕见专业"
+    },
+    "zero": {
+      "text": "火星基地气密舱辐射屏蔽规范",
+      "at": "2026-12-02T10:00:00Z",
+      "zone": ""
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "service": "archrelax",
+  "dirty_batch_id": "arc-dirty-batch-01",
+  "valid_batch_id": "arc-valid-batch-01",
+  "normal_query": {
+    "text": "避难间加压风道 防烟",
+    "at": "2026-12-02T10:00:00Z",
+    "zone": "建筑防火"
+  },
+  "dirty_query": {
+    "text": "避难间加压风道́ 不存在子专业",
+    "at": "2026-12-02T10:00:00Z",
+    "zone": "特种罕见专业"
+  },
+  "zero_query": {
+    "text": "火星基地气密舱辐射屏蔽规范",
+    "at": "2026-12-02T10:00:00Z",
+    "zone": ""
+  },
+  "stage_valid_rows": [
+    {
+      "item_id": "ARC-2006",
+      "title": "GB55037-4.3.6 高层建筑避难层防烟楼梯间正压送风联动风阀",
+      "zone": "建筑防火",
+      "code": "GB55037-436",
+      "tags": [
+        "高层建筑避难层防烟楼梯间正压送风",
+        "风阀",
+        "防烟",
+        "现行"
+      ],
+      "base_metric": 0.93,
+      "base_score": 0.91,
+      "exposure_pos": 2,
+      "is_new": true,
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    }
+  ],
+  "stage_rows": [
+    {
+      "item_id": "ARC-2006",
+      "title": "GB55037-4.3.6 高层建筑避难层防烟楼梯间正压送风联动风阀",
+      "zone": "建筑防火",
+      "code": "GB55037-436",
+      "tags": [
+        "高层建筑避难层防烟楼梯间正压送风",
+        "风阀",
+        "防烟",
+        "现行"
+      ],
+      "base_metric": 0.93,
+      "base_score": 0.91,
+      "exposure_pos": 2,
+      "is_new": true,
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "",
+      "title": "缺国标编号脏条文",
+      "zone": "建筑防火",
+      "code": "",
+      "tags": [],
+      "base_metric": -1.0,
+      "base_score": 0.1
+    }
+  ]
+}

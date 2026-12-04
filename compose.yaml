@@ -1,0 +1,23 @@
+services:
+  archrelax-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${ARCHRELAX_PORT:-18259}:18259"
+    environment:
+      ARCHRELAX_DB_PATH: /app/data/archrelax_ledger.sqlite3
+      ARCHRELAX_PORT: "18259"
+      PYTHONPATH: /app/src
+    volumes:
+      - archrelax_data:/app/data
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; r = urllib.request.urlopen('http://127.0.0.1:18259/healthz', timeout=2); assert r.status == 200"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 3s
+    restart: unless-stopped
+
+volumes:
+  archrelax_data:

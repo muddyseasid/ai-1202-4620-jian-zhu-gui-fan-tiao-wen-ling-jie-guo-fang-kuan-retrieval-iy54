@@ -1,0 +1,68 @@
+{
+  "service": "archrelax",
+  "title": "建筑规范条文零结果放宽检索",
+  "actor": "设计院审图规范检索员",
+  "mode": "relaxation",
+  "http": {
+    "host": "0.0.0.0",
+    "port": 18259,
+    "endpoint": "/api/v1/articles"
+  },
+  "storage": {
+    "engine": "sqlite3-wal",
+    "env_var": "ARCHRELAX_DB_PATH",
+    "default_path": "data/archrelax_ledger.sqlite3"
+  },
+  "domain_schema": {
+    "zone_field": "code_discipline",
+    "metric_name": "citation_weight",
+    "metric_unit": "weight",
+    "alt_unit": "pct",
+    "alt_scale": 0.01,
+    "result_field": "matched_articles"
+  },
+  "modules": [
+    {
+      "id": "M1",
+      "package": "clause_rewriter",
+      "title": "纠偏词库与字符偏移",
+      "entry": "lexicon"
+    },
+    {
+      "id": "M2",
+      "package": "codebook_store",
+      "title": "规范条文增量与回滚",
+      "entry": "stage/publish/restore"
+    },
+    {
+      "id": "M3",
+      "package": "superseded_gate",
+      "title": "现行有效与废止硬锁",
+      "entry": "restrictions"
+    },
+    {
+      "id": "M4",
+      "package": "relaxed_retriever",
+      "title": "零结果渐进放宽检索",
+      "entry": "articles"
+    },
+    {
+      "id": "M5",
+      "package": "citation_metrics",
+      "title": "审图引用双时点统计",
+      "entry": "telemetry"
+    },
+    {
+      "id": "M6",
+      "package": "relaxation_ranker",
+      "title": "放宽层级与现行排序",
+      "entry": "articles"
+    },
+    {
+      "id": "M7",
+      "package": "search_trace",
+      "title": "放宽轨迹回执与锁版",
+      "entry": "receipt/feedback"
+    }
+  ]
+}
